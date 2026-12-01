@@ -28,5 +28,49 @@ namespace SmartHomeController
         {
             return File.Exists(filePath); // in System.IO namespace
         }
+
+        public void Load()
+        {
+            List<SmartDevice> devices = new List<SmartDevice>();
+            string[] lines = File.ReadAllLines(filePath);
+
+            foreach (string line in lines)
+            {
+                devices.Add(FromCSV(line));
+            }
+        }
+                
+
+        private SmartDevice FromCSV(string line)
+        {
+            string[] parts = line.Split(',');
+
+            string deviceType = parts[0]; //.Trim();
+            int id = int.Parse(parts[1]); //.Trim());
+            string name = parts[2]; //.Trim());
+            bool on = bool.Parse(parts[3]); //.Trim());
+
+            switch (deviceType)
+            {
+                case "Light":
+                    double brightness = double.Parse(parts[4]);
+                    string colour = parts[5];
+                    return new SmartLight(brightness, colour, id, name, on);
+                case "Thermostat":
+                    double current = double.Parse(parts[4]);
+                    double target = double.Parse(parts[5]);
+                    return new SmartThermostat(id, name, on, current, target);
+                case "Speaker":
+                    int volume = int.Parse(parts[4]);
+                    bool playing = bool.Parse(parts[5]);
+                    return new SmartSpeaker(volume, playing, id, name, on);
+                case "Camera":
+                    string resolution = parts[4];
+                    bool recording = bool.Parse(parts[5]);
+                    return new SmartSecurityCamera(id, name, on, resolution, recording);
+                default:
+                    throw new ArgumentException("Unknown device type: " + deviceType);
+            }
+        } 
     }
 }
